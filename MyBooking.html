@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>My Bookings - UniFit Arena</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --gold: #d4af37;
+        --champ: #f6dc7a;
+        --bg: #0b0905;
+        --box: #1c160b;
+        --line: #3a3118;
+        --text: #fff8e6;
+        --mute: #c9bc96;
+        --bad: #ff8a8a;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: Arial, sans-serif;
+        line-height: 1.5;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .hidden {
+        display: none;
+      }
+      :focus-visible {
+        outline: 2px solid var(--champ);
+        outline-offset: 2px;
+      }
+
+      /* ---------- Menu ---------- */
+      .menu {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 40px;
+        background: #0b0905;
+        border-bottom: 1px solid var(--line);
+        padding-top: calc(15px + env(safe-area-inset-top, 0px));
+      }
+      .logo {
+        font-size: 22px;
+        font-weight: bold;
+        letter-spacing: 5px;
+      }
+      .logo span {
+        color: var(--gold);
+      }
+      .menu nav a {
+        margin: 0 14px;
+        color: var(--mute);
+      }
+      .menu nav a:hover,
+      .menu nav .current {
+        color: var(--champ);
+      }
+      .gold-button,
+      button.gold {
+        display: inline-block;
+        background: var(--gold);
+        color: #1a1405;
+        border: 0;
+        padding: 12px 25px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .gold-button:hover,
+      button.gold:hover {
+        background: var(--champ);
+      }
+      .gold-button.small {
+        padding: 9px 18px;
+      }
+      .outline-button {
+        display: inline-block;
+        border: 1px solid var(--line);
+        padding: 12px 22px;
+        border-radius: 25px;
+        font-size: 14px;
+      }
+      .outline-button:hover {
+        border-color: var(--gold);
+      }
+
+      /* ---------- Hero: one minimal 3D golden pass ---------- */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 56px 5vw 64px;
+        border-bottom: 1px solid var(--line);
+        background:
+          radial-gradient(ellipse at 78% 40%, #4a380f66, transparent 55%),
+          var(--bg);
+      }
+      .hero-box {
+        max-width: 1050px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 30px;
+        align-items: center;
+      }
+      .path {
+        font-size: 0.8rem;
+        color: var(--mute);
+        margin-bottom: 16px;
+      }
+      .path a:hover {
+        color: var(--champ);
+      }
+      .path span {
+        color: var(--champ);
+      }
+      .hero h1 {
+        font-size: clamp(2.3rem, 6vw, 4rem);
+        line-height: 1.05;
+        margin-bottom: 14px;
+        color: var(--champ);
+      }
+      .subtitle {
+        color: #e6dcc0;
+        max-width: 440px;
+      }
+      .hero-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 26px;
+      }
+
+      .stage {
+        perspective: 900px;
+        display: flex;
+        justify-content: center;
+        padding: 10px;
+      }
+      .pass3d {
+        width: 270px;
+        height: 170px;
+        position: relative;
+        transform-style: preserve-3d;
+        transform: rotateX(10deg) rotateY(-18deg);
+        animation: sway 7s ease-in-out infinite;
+      }
+      .stage.tilting .pass3d {
+        animation: none;
+        transition: transform 0.12s linear;
+      }
+      @keyframes sway {
+        0%,
+        100% {
+          transform: rotateX(10deg) rotateY(-18deg);
+        }
+        50% {
+          transform: rotateX(4deg) rotateY(14deg);
+        }
+      }
+      .face {
+        position: absolute;
+        inset: 0;
+        border-radius: 16px;
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: linear-gradient(135deg, #f6dc7a, #d4af37 60%, #a8841d);
+        color: #1a1405;
+        box-shadow: 0 18px 40px #000a;
+      }
+      .face.back {
+        background: #6b5410;
+        transform: translateZ(-26px);
+        box-shadow: none;
+      }
+      .face h4 {
+        font-size: 1rem;
+        letter-spacing: 2px;
+      }
+      .face small {
+        display: block;
+        font-size: 0.72rem;
+        opacity: 0.75;
+      }
+      .face strong {
+        letter-spacing: 2px;
+      }
+      .bars {
+        height: 22px;
+        border-radius: 3px;
+        background: repeating-linear-gradient(
+          90deg,
+          #1a1405 0 2px,
+          transparent 2px 5px,
+          #1a1405 5px 6px,
+          transparent 6px 10px
+        );
+      }
+
+      /* ---------- Main ---------- */
+      main {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+      .form-box {
+        background: var(--box);
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: 22px;
+      }
+      .form-box label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--mute);
+      }
+      .lookup-row {
+        display: flex;
+        gap: 12px;
+      }
+      .lookup-row input {
+        flex: 1;
+        padding: 11px 12px;
+        background: #000;
+        color: #fff;
+        border: 1px solid var(--gold);
+        border-radius: 8px;
+        font-size: 15px;
+        text-transform: uppercase;
+      }
+      .lookup-row input::placeholder {
+        color: #b9a978;
+        text-transform: none;
+      }
+      .lookup-row input:focus {
+        outline: 2px solid var(--champ);
+      }
+      .lookup-row .outline-button {
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+        font-family: inherit;
+      }
+      #info {
+        color: var(--mute);
+        margin-top: 10px;
+        font-size: 14px;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 24px 0 16px;
+      }
+      .tab {
+        background: #0d0a05;
+        color: var(--mute);
+        border: 1px solid var(--line);
+        padding: 10px 20px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .tab:hover {
+        border-color: var(--gold);
+        color: var(--text);
+      }
+      .tab.selected {
+        background: var(--gold);
+        color: #1a1405;
+        border-color: var(--gold);
+      }
+      .tab span {
+        margin-left: 6px;
+        padding: 1px 8px;
+        border-radius: 10px;
+        background: #00000040;
+        font-size: 12px;
+      }
+
+      .booking-list {
+        display: grid;
+        gap: 14px;
+      }
+      .booking {
+        display: grid;
+        grid-template-columns: 76px 1fr auto;
+        gap: 18px;
+        align-items: center;
+        background: var(--box);
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: 18px;
+      }
+      .booking:hover {
+        border-color: var(--gold);
+      }
+      .pic {
+        width: 76px;
+        height: 76px;
+        border-radius: 12px;
+        background: #0d0a05;
+        border: 1px solid var(--line);
+        display: grid;
+        place-items: center;
+        font-size: 2rem;
+      }
+      .booking h3 {
+        font-size: 1.1rem;
+        margin-bottom: 4px;
+      }
+      .when {
+        color: var(--champ);
+        font-size: 14px;
+      }
+      .meta {
+        color: var(--mute);
+        font-size: 13px;
+        margin-top: 4px;
+      }
+      .code {
+        color: var(--mute);
+        font-size: 12px;
+        letter-spacing: 2px;
+        margin-top: 6px;
+      }
+      .badge {
+        margin-left: 8px;
+        padding: 2px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        vertical-align: middle;
+        background: #2b2210;
+        color: var(--champ);
+        border: 1px solid var(--gold);
+      }
+      .badge.past {
+        background: #1b1b1b;
+        color: #a9a9a9;
+        border-color: #444;
+      }
+      .badge.cancelled {
+        background: #2a1212;
+        color: var(--bad);
+        border-color: #7a2d2d;
+      }
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .actions button {
+        padding: 9px 18px;
+        border-radius: 25px;
+        font-size: 13px;
+        font-weight: bold;
+        cursor: pointer;
+        font-family: inherit;
+        background: #0b0905;
+        color: var(--text);
+        border: 1px solid var(--line);
+      }
+      .actions button:hover {
+        border-color: var(--gold);
+      }
+      .actions .danger {
+        color: var(--bad);
+        border-color: #7a2d2d;
+      }
+      .actions .danger:hover {
+        background: #2a1212;
+      }
+      .details {
+        grid-column: 1/-1;
+        padding: 14px;
+        background: #0d0a05;
+        border: 1px dashed var(--gold);
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      .details p {
+        margin: 4px 0;
+      }
+      .details button {
+        margin-top: 10px;
+        background: var(--gold);
+        color: #1a1405;
+        border: 0;
+        padding: 9px 20px;
+        border-radius: 25px;
+        font-weight: bold;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .empty {
+        text-align: center;
+        padding: 40px 20px;
+        background: var(--box);
+        border: 1px dashed var(--line);
+        border-radius: 15px;
+        color: var(--mute);
+      }
+      .empty a {
+        color: var(--gold);
+        text-decoration: underline;
+      }
+
+      footer {
+        text-align: center;
+        padding: 25px calc(25px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+        color: var(--mute);
+      }
+      footer button {
+        background: none;
+        border: 0;
+        color: var(--mute);
+        text-decoration: underline;
+        cursor: pointer;
+        font: inherit;
+        margin-top: 8px;
+      }
+
+      @media (max-width: 820px) {
+        .menu {
+          padding: 15px 20px;
+        }
+        .menu nav {
+          display: none;
+        }
+        .hero-box {
+          grid-template-columns: 1fr;
+        }
+        .stage {
+          order: -1;
+          padding-bottom: 20px;
+        }
+        .pass3d {
+          width: 230px;
+          height: 145px;
+        }
+        .lookup-row {
+          flex-direction: column;
+        }
+        .booking {
+          grid-template-columns: 60px 1fr;
+        }
+        .pic {
+          width: 60px;
+          height: 60px;
+          font-size: 1.6rem;
+        }
+        .actions {
+          grid-column: 1/-1;
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pass3d {
+          animation: none;
+        }
+      }
+      @media print {
+        .menu,
+        .hero,
+        footer,
+        .form-box,
+        .tabs,
+        .actions,
+        .booking:not(.printing) {
+          display: none;
+        }
+        .booking.printing {
+          border-color: #000;
+          background: #fff;
+          color: #000;
+        }
+        .booking.printing .details {
+          border-color: #000;
+          background: #fff;
+          color: #000;
+        }
+        .details button {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="menu">
+      <a class="logo" href="index.html">UNIFIT ARENA<span>.</span></a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#how">How it works</a>
+        <a href="SportsBooking.html">Book</a>
+        <a class="current" href="MyBooking.html">My Bookings</a>
+      </nav>
+      <a class="gold-button small" href="SportsBooking.html">Book now</a>
+    </header>
+    <section class="hero">
+      <div class="hero-box">
+        <div>
+          <p class="path">
+            <a href="index.html">Home</a> / <span>My Bookings</span>
+          </p>
+          <h1>Your booking history</h1>
+          <p class="subtitle">
+            Every session you have booked is listed below. Open a pass, check
+            borrowed equipment, or cancel a session you can't attend.
+          </p>
+          <div class="hero-buttons">
+            <a class="gold-button" href="SportsBooking.html">Book a session</a>
+            <a class="outline-button" href="#bookings">View bookings</a>
+          </div>
+        </div>
+        <div class="stage" id="stage" aria-hidden="true">
+          <div class="pass3d" id="pass3d">
+            <div class="face back"></div>
+            <div class="face">
+              <h4>UNIFIT ARENA PASS</h4>
+              <div>
+                <small>Registration Number</small><strong>126789234</strong>
+              </div>
+              <div class="bars"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main id="bookings">
+      <div class="form-box">
+        <label for="reg"
+          >Filter by Registration Number (leave empty to see all
+          bookings)</label
+        >
+        <div class="lookup-row">
+          <input
+            type="text"
+            id="reg"
+            placeholder="e.g. 126789234"
+            maxlength="12"
+            autocomplete="off"
+          />
+          <button type="button" class="outline-button" id="clearBtn">
+            Show all
+          </button>
+        </div>
+        <p id="info"></p>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <button type="button" class="tab selected" data-tab="all">
+          All <span id="cAll">0</span>
+        </button>
+        <button type="button" class="tab" data-tab="upcoming">
+          Upcoming <span id="cUpcoming">0</span>
+        </button>
+        <button type="button" class="tab" data-tab="past">
+          Past <span id="cPast">0</span>
+        </button>
+        <button type="button" class="tab" data-tab="cancelled">
+          Cancelled <span id="cCancelled">0</span>
+        </button>
+      </div>
+      <div id="list" class="booking-list"></div>
+    </main>
+
+    <footer>
+      <p>
+        Contact: sports@campus.edu | Timings: 6 to 9 AM and 4 to 8 PM | Max 2
+        bookings a day
+      </p>
+      <button type="button" id="demoBtn">
+        Add 3 demo bookings to test this page
+      </button>
+    </footer>
+
+    <script>
+      // ===== VARIABLES =====
+      var BOOKINGS_KEY = "arena_bookings"; // same key the Book page saves to
+      var currentTab = "all";
+      var filterReg = ""; // empty = show every booking
+      var savedInMemory = [];
+      var confirmingId = "";
+
+      var regInput = document.getElementById("reg");
+      var infoBox = document.getElementById("info");
+      var listDiv = document.getElementById("list");
+      var tabsDiv = document.getElementById("tabs");
+
+      var ICONS = {
+        "pic-volleyball": "\uD83C\uDFD0",
+        "pic-dumbbell": "\uD83C\uDFCB\uFE0F",
+        "pic-racket": "\uD83C\uDFF8",
+        "pic-cardio": "\u2764\uFE0F",
+        "pic-shuttle": "\uD83C\uDFF8",
+        "pic-basketball": "\uD83C\uDFC0",
+        "pic-ttball": "\uD83C\uDFD3",
+        "pic-cricketball": "\uD83C\uDFCF",
+        "pic-football": "\u26BD",
+        "pic-ttbat": "\uD83C\uDFD3",
+        "pic-cricketbat": "\uD83C\uDFCF",
+      };
+
+      // ===== HELPERS =====
+      function esc(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatTime(minutes) {
+        var hour = Math.floor(minutes / 60);
+        var min = minutes % 60;
+        var ampm = hour >= 12 ? "PM" : "AM";
+        if (hour > 12) {
+          hour = hour - 12;
+        }
+        if (hour === 0) {
+          hour = 12;
+        }
+        if (min < 10) {
+          min = "0" + min;
+        }
+        return hour + ":" + min + " " + ampm;
+      }
+
+      function formatDate(text) {
+        var p = text.split("-");
+        var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        return d.toLocaleDateString("en-IN", {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+      }
+
+      function endMoment(b) {
+        var p = b.date.split("-");
+        return new Date(
+          Number(p[0]),
+          Number(p[1]) - 1,
+          Number(p[2]),
+          0,
+          b.end,
+        ).getTime();
+      }
+
+      function gearToText(gear) {
+        if (!gear || gear.length === 0) {
+          return "None";
+        }
+        var parts = [];
+        for (var i = 0; i < gear.length; i++) {
+          parts.push(gear[i].name + " x " + gear[i].qty);
+        }
+        return parts.join(", ");
+      }
+
+      // the Registration Number of a booking (the Book page stores it as "roll")
+      function regOf(b) {
+        return String(b.roll || b.registration || "").toUpperCase();
+      }
+
+      function getBookings() {
+        try {
+          var saved = localStorage.getItem(BOOKINGS_KEY);
+          if (saved === null) {
+            return savedInMemory;
+          }
+          return JSON.parse(saved);
+        } catch (e) {
+          return savedInMemory;
+        }
+      }
+
+      function saveBookings(list) {
+        savedInMemory = list;
+        try {
+          localStorage.setItem(BOOKINGS_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function getStatus(b) {
+        if (b.status === "cancelled") {
+          return "cancelled";
+        }
+        if (endMoment(b) < Date.now()) {
+          return "past";
+        }
+        return "upcoming";
+      }
+
+      // all bookings, or only those matching the typed Registration Number
+      function visibleBookings() {
+        var all = getBookings();
+        if (filterReg === "") {
+          return all;
+        }
+        var out = [];
+        for (var i = 0; i < all.length; i++) {
+          if (regOf(all[i]).indexOf(filterReg) !== -1) {
+            out.push(all[i]);
+          }
+        }
+        return out;
+      }
+
+      // ===== DRAWING THE PAGE =====
+      function updateCounts(list) {
+        var c = { all: list.length, upcoming: 0, past: 0, cancelled: 0 };
+        for (var i = 0; i < list.length; i++) {
+          c[getStatus(list[i])]++;
+        }
+        document.getElementById("cAll").textContent = c.all;
+        document.getElementById("cUpcoming").textContent = c.upcoming;
+        document.getElementById("cPast").textContent = c.past;
+        document.getElementById("cCancelled").textContent = c.cancelled;
+      }
+
+      function emptyMessage() {
+        if (getBookings().length === 0) {
+          return "No bookings yet. <a href='SportsBooking.html'>Book a session</a>";
+        }
+        if (filterReg !== "") {
+          return (
+            "No bookings found for Registration Number " + esc(filterReg) + "."
+          );
+        }
+        if (currentTab === "upcoming") {
+          return "No upcoming bookings. <a href='SportsBooking.html'>Book a session</a>";
+        }
+        if (currentTab === "past") {
+          return "No past bookings yet.";
+        }
+        if (currentTab === "cancelled") {
+          return "No cancelled bookings.";
+        }
+        return "No bookings.";
+      }
+
+      function addCard(b) {
+        var status = getStatus(b);
+        var card = document.createElement("div");
+        card.className = "booking";
+        card.id = "card-" + b.id;
+
+        var icon = ICONS[b.image] || "\uD83C\uDFDF\uFE0F";
+        var html =
+          "<span class='pic' role='img' aria-label='" +
+          esc(b.facName) +
+          "'>" +
+          icon +
+          "</span>" +
+          "<div>" +
+          "<h3>" +
+          esc(b.facName) +
+          "<span class='badge " +
+          status +
+          "'>" +
+          status +
+          "</span></h3>" +
+          "<p class='when'>" +
+          formatDate(b.date) +
+          " | " +
+          formatTime(b.start) +
+          " to " +
+          formatTime(b.end) +
+          "</p>" +
+          "<p class='meta'>Registration Number: " +
+          esc(regOf(b)) +
+          (b.name ? " | " + esc(b.name) : "") +
+          "</p>" +
+          "<p class='meta'>Equipment: " +
+          esc(gearToText(b.gear)) +
+          "</p>" +
+          "<p class='code'>" +
+          esc(b.id) +
+          "</p>" +
+          "</div>" +
+          "<div class='actions'>" +
+          "<button type='button' data-act='pass' data-id='" +
+          esc(b.id) +
+          "'>View pass</button>";
+
+        if (status === "upcoming") {
+          var label =
+            confirmingId === b.id ? "Tap again to cancel" : "Cancel booking";
+          html +=
+            "<button type='button' class='danger' data-act='cancel' data-id='" +
+            esc(b.id) +
+            "'>" +
+            label +
+            "</button>";
+        }
+        html += "</div>";
+
+        card.innerHTML = html;
+        listDiv.appendChild(card);
+      }
+
+      function showList() {
+        var list = visibleBookings();
+        updateCounts(list);
+
+        var shown = [];
+        for (var i = 0; i < list.length; i++) {
+          if (currentTab === "all" || getStatus(list[i]) === currentTab) {
+            shown.push(list[i]);
+          }
+        }
+
+        // upcoming: soonest first. everything else: newest first
+        shown.sort(function (a, b) {
+          if (currentTab === "upcoming") {
+            return endMoment(a) - endMoment(b);
+          }
+          return endMoment(b) - endMoment(a);
+        });
+
+        infoBox.textContent =
+          filterReg === ""
+            ? "Showing all bookings (" + list.length + ")."
+            : "Showing " +
+              list.length +
+              " booking(s) for Registration Number containing " +
+              filterReg +
+              ".";
+
+        listDiv.innerHTML = "";
+        if (shown.length === 0) {
+          listDiv.innerHTML = "<div class='empty'>" + emptyMessage() + "</div>";
+        }
+        for (var j = 0; j < shown.length; j++) {
+          addCard(shown[j]);
+        }
+
+        var tabs = tabsDiv.getElementsByTagName("button");
+        for (var t = 0; t < tabs.length; t++) {
+          tabs[t].className =
+            tabs[t].getAttribute("data-tab") === currentTab
+              ? "tab selected"
+              : "tab";
+        }
+      }
+
+      // ===== PASS DETAILS =====
+      function togglePass(id) {
+        var card = document.getElementById("card-" + id);
+        var old = card.querySelector(".details");
+        if (old) {
+          card.removeChild(old);
+          return;
+        }
+
+        var all = getBookings();
+        var b = null;
+        for (var i = 0; i < all.length; i++) {
+          if (all[i].id === id) {
+            b = all[i];
+          }
+        }
+        if (b === null) {
+          return;
+        }
+
+        var box = document.createElement("div");
+        box.className = "details";
+        box.innerHTML =
+          "<p><b>Pass ID:</b> " +
+          esc(b.id) +
+          "</p>" +
+          "<p><b>Name:</b> " +
+          esc(b.name || "") +
+          "</p>" +
+          "<p><b>Registration Number:</b> " +
+          esc(regOf(b)) +
+          "</p>" +
+          "<p><b>Facility:</b> " +
+          esc(b.facName) +
+          "</p>" +
+          "<p><b>Date:</b> " +
+          formatDate(b.date) +
+          "</p>" +
+          "<p><b>Time:</b> " +
+          formatTime(b.start) +
+          " to " +
+          formatTime(b.end) +
+          "</p>" +
+          "<p><b>Equipment:</b> " +
+          esc(gearToText(b.gear)) +
+          "</p>" +
+          "<button type='button' data-act='print' data-id='" +
+          esc(b.id) +
+          "'>Print pass</button>";
+        card.appendChild(box);
+      }
+
+      function printPass(id) {
+        var card = document.getElementById("card-" + id);
+        card.className = "booking printing";
+        window.print();
+        card.className = "booking";
+      }
+
+      // ===== CANCELLING (two taps, so nobody cancels by accident) =====
+      function cancelBooking(id) {
+        if (confirmingId !== id) {
+          confirmingId = id;
+          showList();
+          return;
+        }
+        var all = getBookings();
+        for (var i = 0; i < all.length; i++) {
+          if (all[i].id === id) {
+            all[i].status = "cancelled";
+          } // the Book page ignores cancelled bookings
+        }
+        saveBookings(all);
+        confirmingId = "";
+        showList();
+      }
+
+      // ===== CLICKS AND TYPING =====
+      listDiv.onclick = function (e) {
+        var button = e.target.closest("button");
+        if (button === null) {
+          return;
+        }
+        var act = button.getAttribute("data-act");
+        if (act === null) {
+          return;
+        }
+        var id = button.getAttribute("data-id");
+        if (act === "pass") {
+          togglePass(id);
+        }
+        if (act === "print") {
+          printPass(id);
+        }
+        if (act === "cancel") {
+          cancelBooking(id);
+        }
+      };
+
+      tabsDiv.onclick = function (e) {
+        var tab = e.target.closest("button");
+        if (tab === null) {
+          return;
+        }
+        currentTab = tab.getAttribute("data-tab");
+        confirmingId = "";
+        showList();
+      };
+
+      regInput.oninput = function () {
+        filterReg = regInput.value.trim().toUpperCase();
+        confirmingId = "";
+        showList();
+      };
+
+      document.getElementById("clearBtn").onclick = function () {
+        regInput.value = "";
+        filterReg = "";
+        currentTab = "all";
+        showList();
+      };
+
+      // ===== DEMO DATA (for testing; delete this block and the footer button before submitting) =====
+      function dateText(offsetDays) {
+        var d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        var m = d.getMonth() + 1;
+        var day = d.getDate();
+        return (
+          d.getFullYear() +
+          "-" +
+          (m < 10 ? "0" + m : m) +
+          "-" +
+          (day < 10 ? "0" + day : day)
+        );
+      }
+
+      document.getElementById("demoBtn").onclick = function () {
+        var all = getBookings();
+        var stamp = Date.now();
+        all.push(
+          {
+            id: "ARN-" + stamp + "A",
+            name: "Demo Student",
+            roll: "126789234",
+            facName: "Badminton Court 1",
+            image: "pic-racket",
+            date: dateText(1),
+            start: 1020,
+            end: 1080,
+            status: "booked",
+            gear: [
+              { name: "Badminton racket", qty: 2 },
+              { name: "Shuttle", qty: 4 },
+            ],
+          },
+          {
+            id: "ARN-" + stamp + "B",
+            name: "Demo Student",
+            roll: "126789234",
+            facName: "Gym",
+            image: "pic-dumbbell",
+            date: dateText(-1),
+            start: 360,
+            end: 420,
+            status: "booked",
+            gear: [],
+          },
+          {
+            id: "ARN-" + stamp + "C",
+            name: "Another Student",
+            roll: "126555001",
+            facName: "Basketball Court",
+            image: "pic-basketball",
+            date: dateText(2),
+            start: 1080,
+            end: 1140,
+            status: "cancelled",
+            gear: [{ name: "Basketball", qty: 1 }],
+          },
+        );
+        saveBookings(all);
+        showList();
+      };
+
+      // ===== 3D PASS: gentle sway, follows the pointer over the hero =====
+      var stage = document.getElementById("stage");
+      var pass3d = document.getElementById("pass3d");
+      var heroEl = document.querySelector(".hero");
+      var reduceMotion =
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduceMotion) {
+        heroEl.addEventListener("mousemove", function (e) {
+          var box = stage.getBoundingClientRect();
+          var x = (e.clientX - (box.left + box.width / 2)) / window.innerWidth;
+          var y = (e.clientY - (box.top + box.height / 2)) / window.innerHeight;
+          stage.classList.add("tilting");
+          pass3d.style.transform =
+            "rotateX(" +
+            (10 - y * 30) +
+            "deg) rotateY(" +
+            (x * 50 - 10) +
+            "deg)";
+        });
+        heroEl.addEventListener("mouseleave", function () {
+          stage.classList.remove("tilting");
+          pass3d.style.transform = "";
+        });
+      }
+
+      // ===== START: show the whole booking history straight away =====
+      showList();
+    </script>
+  </body>
+</html>
